@@ -2,9 +2,11 @@ import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Sequence
+from pathlib import Path
 
-SOURCE_DB_PATH = Path(r"E:\Deepak\Work\merchent_details\merch_details.db")
-TARGET_DB_PATH = Path(r"E:\Deepak\Work\merchent_details\compare.db")
+BASE_DIR = Path(__file__).resolve().parent
+SOURCE_DB_PATH = BASE_DIR / "merch_details.db"
+TARGET_DB_PATH = BASE_DIR / "compare.db"
 SOURCE_TABLE = "user_info"
 TARGET_TABLE = "compare"
 

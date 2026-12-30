@@ -116,7 +116,7 @@ def save_to_sqlite(user_info, sell_data, buy_data):
     """Save extracted data to SQLite3 database"""
     try:
         # Connect to database
-        conn = sqlite3.connect(r"E:\Deepak\Work\merchent_details\merch_details.db")
+        conn = sqlite3.connect("/home/ubuntu/merchent_details/merch_details.db")
         cursor = conn.cursor()
         
         # Create user info table with composite primary key (userNo, date)
@@ -409,7 +409,7 @@ def fetch_all_users():
     """Fetch details for all users from the users table"""
     try:
         # Connect to binance_merch database to get user numbers
-        conn_source = sqlite3.connect(r"E:\Deepak\Work\merchent_details\binance_merch.db")
+        conn_source = sqlite3.connect("/home/ubuntu/merchent_details/binance_merch.db")
         cursor_source = conn_source.cursor()
         
         # Get all user numbers
