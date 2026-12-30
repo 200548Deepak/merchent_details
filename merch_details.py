@@ -2,9 +2,14 @@ import requests
 import json
 import sqlite3
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
 
 # Define IST timezone (UTC+5:30)
 IST = timezone(timedelta(hours=5, minutes=30))
+BASE_DIR = Path(__file__).resolve().parent
+FULL_DB_PATH = BASE_DIR / "merch_details.db"
+RECENT_DB_PATH = BASE_DIR / "merchent_details_recent.db"
+BINANCE_MERCH_DB_PATH = BASE_DIR / "binance_merch.db"
 
 def merch_detail(user_name):
     API_URL = f"https://c2c.binance.com/bapi/c2c/v2/friendly/c2c/user/profile-and-ads-list?userNo={user_name}"
@@ -112,11 +117,11 @@ def merch_detail(user_name):
         print(f"Error fetching {user_name}: {e}")
         return None, None, None
 
-def save_to_sqlite(user_info, sell_data, buy_data):
-    """Save extracted data to SQLite3 database"""
+def _save_to_single_db(db_path, user_info, sell_data, buy_data):
+    """Save extracted data to a single SQLite3 database"""
+    # Connect to database
+    conn = sqlite3.connect(str(db_path))
     try:
-        # Connect to database
-        conn = sqlite3.connect(r"E:\Deepak\Work\merchent_details\merch_details.db")
         cursor = conn.cursor()
         
         # Create user info table with composite primary key (userNo, date)
@@ -398,18 +403,24 @@ def save_to_sqlite(user_info, sell_data, buy_data):
         
         # Commit changes
         conn.commit()
-        print("Saved data to: merch_details.db")
-        
+        print(f"Saved data to: {db_path.name}")
+    finally:
         conn.close()
-        
-    except Exception as e:
-        print(f"Error saving to SQLite: {e}")
+
+
+def save_to_sqlite(user_info, sell_data, buy_data):
+    """Save extracted data to both merch_details.db and merchent_details_recent.db"""
+    for db_path in (FULL_DB_PATH, RECENT_DB_PATH):
+        try:
+            _save_to_single_db(db_path, user_info, sell_data, buy_data)
+        except Exception as e:
+            print(f"Error saving to SQLite ({db_path.name}): {e}")
 
 def fetch_all_users():
     """Fetch details for all users from the users table"""
     try:
         # Connect to binance_merch database to get user numbers
-        conn_source = sqlite3.connect(r"E:\Deepak\Work\merchent_details\binance_merch.db")
+        conn_source = sqlite3.connect(str(BINANCE_MERCH_DB_PATH))
         cursor_source = conn_source.cursor()
         
         # Get all user numbers
